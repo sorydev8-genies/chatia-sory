@@ -9,7 +9,9 @@ import IdentityCard from './IdentityCard';
 const useStyles = createStyles(({ css, token }) => ({
   monthHeader: css`
     margin-block-end: 16px;
-    font-size: 13px;
+    margin-inline-start: -16px;
+
+    font-size: 12px;
     font-weight: 500;
     color: ${token.colorTextSecondary};
   `,

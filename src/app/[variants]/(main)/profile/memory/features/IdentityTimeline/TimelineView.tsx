@@ -9,11 +9,11 @@ import MonthGroup from './MonthGroup';
 const useStyles = createStyles(({ css, token }) => ({
   timelineContainer: css`
     position: relative;
-    padding-inline-start: 32px;
+    padding-inline-start: 24px;
   `,
   timelineLine: css`
     position: absolute;
-    inset-block: 8px 0;
+    inset-block: 20px;
     inset-inline-start: -4px;
 
     width: 1px;

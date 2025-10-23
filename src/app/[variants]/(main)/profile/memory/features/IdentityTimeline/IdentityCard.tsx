@@ -16,22 +16,22 @@ const useStyles = createStyles(({ css, token }) => ({
   `,
   monthDot: css`
     position: absolute;
-    inset-block-start: 6px;
-    inset-inline-start: -28px;
+    inset-block-start: 16px;
+    inset-inline-start: -20px;
 
     width: 8px;
     height: 8px;
     border: 2px solid ${token.colorBgContainer};
     border-radius: 50%;
 
-    background: ${token.colorPrimary};
+    background: ${token.colorFill};
   `,
   monthLine: css`
     position: absolute;
-    inset-block-start: 10px;
-    inset-inline-start: -20px;
+    inset-block-start: 20px;
+    inset-inline-start: -12px;
 
-    width: 16px;
+    width: 14px;
     height: 1px;
 
     background: ${token.colorBorderSecondary};

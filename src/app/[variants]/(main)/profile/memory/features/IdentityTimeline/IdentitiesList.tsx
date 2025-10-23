@@ -41,7 +41,7 @@ const IdentitiesList = memo<{ mobile?: boolean }>(({ mobile }) => {
 
   return (
     <Flexbox gap={16}>
-      <Flexbox align="flex-end" horizontal justify="flex-end">
+      <Flexbox align="flex-start" horizontal justify="space-between">
         <Segmented
           onChange={(value) => setViewMode(value as ViewMode)}
           options={[

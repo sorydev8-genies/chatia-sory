@@ -1,4 +1,4 @@
-import { UserMemoryItem } from '@/database/schemas/userMemories';
+import { UserMemoryItem } from '@lobechat/types';
 
 export interface UserMemoryStoreState {
   memories: UserMemoryItem[];

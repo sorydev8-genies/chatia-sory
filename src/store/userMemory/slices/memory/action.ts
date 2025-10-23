@@ -1,28 +1,29 @@
-import { SWRResponse } from 'swr';
-import { StateCreator } from 'zustand/vanilla';
-
 import {
+  NewUserMemoryIdentity,
   UserMemoryContext,
   UserMemoryExperience,
   UserMemoryIdentity,
-  UserMemoryItem,
   UserMemoryPreference,
-} from '@/database/schemas/userMemories';
+} from '@lobechat/types';
+import { SWRResponse, mutate } from 'swr';
+import { StateCreator } from 'zustand/vanilla';
+
 import { useClientDataSWR } from '@/libs/swr';
-import { lambdaClient } from '@/libs/trpc/client';
+import { memoryService } from '@/services/userMemory';
 
 import { UserMemoryStore } from '../../store';
 
 export interface MemoryAction {
+  createIdentity: (data: NewUserMemoryIdentity) => Promise<UserMemoryIdentity>;
+  deleteIdentity: (id: string) => Promise<void>;
+  updateIdentity: (id: string, data: Partial<NewUserMemoryIdentity>) => Promise<UserMemoryIdentity>;
   useFetchContexts: () => SWRResponse<UserMemoryContext[]>;
   useFetchExperiences: () => SWRResponse<UserMemoryExperience[]>;
   useFetchIdentities: () => SWRResponse<UserMemoryIdentity[]>;
-  useFetchMemories: () => SWRResponse<UserMemoryItem[]>;
   useFetchMemoryCount: () => SWRResponse<number>;
   useFetchPreferences: () => SWRResponse<UserMemoryPreference[]>;
 }
 
-const FETCH_MEMORIES_KEY = 'useFetchMemories';
 const FETCH_MEMORY_COUNT_KEY = 'useFetchMemoryCount';
 const FETCH_CONTEXTS_KEY = 'useFetchContexts';
 const FETCH_PREFERENCES_KEY = 'useFetchPreferences';
@@ -34,34 +35,42 @@ export const createMemorySlice: StateCreator<
   [['zustand/devtools', never]],
   [],
   MemoryAction
-> = (set, get) => ({
+> = () => ({
+  createIdentity: async (data) => {
+    const result = await memoryService.createIdentity(data);
+    await mutate(FETCH_IDENTITIES_KEY);
+    return result;
+  },
+
+  deleteIdentity: async (id) => {
+    await memoryService.deleteIdentity(id);
+    await mutate(FETCH_IDENTITIES_KEY);
+  },
+
+  updateIdentity: async (id, data) => {
+    const result = await memoryService.updateIdentity(id, data);
+    await mutate(FETCH_IDENTITIES_KEY);
+    return result;
+  },
+
   useFetchContexts: () =>
-    useClientDataSWR<UserMemoryContext[]>(FETCH_CONTEXTS_KEY, () =>
-      lambdaClient.userMemory.getContexts.query(),
-    ),
+    useClientDataSWR<UserMemoryContext[]>(FETCH_CONTEXTS_KEY, () => memoryService.getContexts()),
 
   useFetchExperiences: () =>
     useClientDataSWR<UserMemoryExperience[]>(FETCH_EXPERIENCES_KEY, () =>
-      lambdaClient.userMemory.getExperiences.query(),
+      memoryService.getExperiences(),
     ),
 
   useFetchIdentities: () =>
     useClientDataSWR<UserMemoryIdentity[]>(FETCH_IDENTITIES_KEY, () =>
-      lambdaClient.userMemory.getIdentities.query(),
-    ),
-
-  useFetchMemories: () =>
-    useClientDataSWR<UserMemoryItem[]>(FETCH_MEMORIES_KEY, () =>
-      lambdaClient.userMemory.getMemories.query(),
+      memoryService.getIdentities(),
     ),
 
   useFetchMemoryCount: () =>
-    useClientDataSWR<number>(FETCH_MEMORY_COUNT_KEY, () =>
-      lambdaClient.userMemory.countMemories.query(),
-    ),
+    useClientDataSWR<number>(FETCH_MEMORY_COUNT_KEY, () => memoryService.countMemories()),
 
   useFetchPreferences: () =>
     useClientDataSWR<UserMemoryPreference[]>(FETCH_PREFERENCES_KEY, () =>
-      lambdaClient.userMemory.getPreferences.query(),
+      memoryService.getPreferences(),
     ),
 });

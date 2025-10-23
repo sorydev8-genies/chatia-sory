@@ -1,11 +1,30 @@
 import { createStyles } from 'antd-style';
-import { memo } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { memo, useState } from 'react';
+import { Flexbox } from 'react-layout-kit';
 
 const useStyles = createStyles(({ css, token }) => ({
+  expandButton: css`
+    cursor: pointer;
+    margin-block-start: 8px;
+    font-size: 12px;
+    color: ${token.colorTextTertiary};
+
+    &:hover {
+      color: ${token.colorText};
+    }
+  `,
   tagCloud: css`
     padding: 16px;
     border-radius: ${token.borderRadius}px;
     background: ${token.colorFillQuaternary};
+  `,
+  tagCloudCollapsed: css`
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   `,
   tagItem: css`
     cursor: default;
@@ -36,18 +55,45 @@ interface RoleTagCloudProps {
 }
 
 const RoleTagCloud = memo<RoleTagCloudProps>(({ roles }) => {
-  const { styles } = useStyles();
+  const { styles, cx } = useStyles();
+  const [expanded, setExpanded] = useState(false);
 
   if (roles.length === 0) return null;
 
+  const needsExpansion = roles.length > 15;
+
   return (
-    <div className={styles.tagCloud}>
-      {roles.map((role) => (
-        <span className={styles.tagItem} key={role}>
-          {role}
-        </span>
-      ))}
-    </div>
+    <Flexbox>
+      <div className={cx(styles.tagCloud, !expanded && needsExpansion && styles.tagCloudCollapsed)}>
+        {roles.map((role) => (
+          <span className={styles.tagItem} key={role}>
+            {role}
+          </span>
+        ))}
+      </div>
+      {needsExpansion && (
+        <Flexbox
+          align="center"
+          className={styles.expandButton}
+          gap={4}
+          horizontal
+          justify="flex-end"
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? (
+            <>
+              收起
+              <ChevronUp size={14} />
+            </>
+          ) : (
+            <>
+              展开更多
+              <ChevronDown size={14} />
+            </>
+          )}
+        </Flexbox>
+      )}
+    </Flexbox>
   );
 });
 

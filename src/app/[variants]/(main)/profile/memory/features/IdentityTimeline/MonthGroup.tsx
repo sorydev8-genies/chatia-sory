@@ -2,11 +2,24 @@ import type { UserMemoryIdentity } from '@lobechat/database/schemas';
 import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import { memo } from 'react';
-import { Flexbox } from 'react-layout-kit';
+import { Center, Flexbox } from 'react-layout-kit';
 
 import IdentityCard from './IdentityCard';
 
 const useStyles = createStyles(({ css, token }) => ({
+  count: css`
+    width: 18px;
+    height: 18px;
+    margin-inline-start: 8px;
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 16px;
+    color: ${token.colorTextTertiary};
+
+    background: ${token.colorFillTertiary};
+  `,
   monthHeader: css`
     margin-block-end: 16px;
     margin-inline-start: -16px;
@@ -36,7 +49,10 @@ const MonthGroup = memo<MonthGroupProps>(({ identities, monthKey }) => {
 
   return (
     <Flexbox gap={12}>
-      <div className={styles.monthHeader}>{monthName}</div>
+      <Flexbox align={'center'} className={styles.monthHeader} horizontal>
+        {monthName}
+        <Center className={styles.count}>{identities.length}</Center>
+      </Flexbox>
 
       <Flexbox gap={8}>
         {sortedIdentities.map((identity) => (

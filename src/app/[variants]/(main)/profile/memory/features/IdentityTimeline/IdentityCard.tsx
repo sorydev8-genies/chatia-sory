@@ -1,13 +1,25 @@
 import type { UserMemoryIdentity } from '@lobechat/database/schemas';
+import { ActionIcon } from '@lobehub/ui';
+import { App } from 'antd';
 import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
+import { Pencil, Trash2 } from 'lucide-react';
 import { memo } from 'react';
 import { Flexbox } from 'react-layout-kit';
 
+import { useUserMemoryStore } from '@/store/userMemory';
+
 const useStyles = createStyles(({ css, token }) => ({
+  actions: css`
+    position: absolute;
+    inset-block-end: 12px;
+    inset-inline-end: 16px;
+
+    opacity: 0;
+
+    transition: opacity 0.15s ease;
+  `,
   description: css`
-    font-size: 14px;
-    line-height: 1.6;
     color: ${token.colorTextSecondary};
   `,
   label: css`
@@ -37,8 +49,16 @@ const useStyles = createStyles(({ css, token }) => ({
     background: ${token.colorBorderSecondary};
   `,
   relationship: css`
+    display: inline-block;
+
+    padding-block: 1px;
+    padding-inline: 8px;
+    border-radius: ${token.borderRadiusSM}px;
+
     font-size: 12px;
-    color: ${token.colorText};
+    color: ${token.colorTextTertiary};
+
+    background: ${token.colorFillQuaternary};
   `,
   role: css`
     font-size: 13px;
@@ -58,11 +78,23 @@ const useStyles = createStyles(({ css, token }) => ({
 
     &:hover {
       background: ${token.colorFillQuaternary};
+
+      .actions {
+        opacity: 1;
+      }
     }
   `,
   type: css`
+    display: inline-block;
+
+    padding-block: 2px;
+    padding-inline: 8px;
+    border-radius: ${token.borderRadiusSM}px;
+
     font-size: 11px;
-    color: ${token.colorTextTertiary};
+    color: ${token.colorTextSecondary};
+
+    background: ${token.colorFillTertiary};
   `,
   updatedBadge: css`
     font-size: 11px;
@@ -76,6 +108,8 @@ interface IdentityCardProps {
 
 const IdentityCard = memo<IdentityCardProps>(({ identity }) => {
   const { styles } = useStyles();
+  const { modal } = App.useApp();
+  const deleteIdentity = useUserMemoryStore((s) => s.deleteIdentity);
 
   const labels = (
     Array.isArray(identity.extractedLabels) ? identity.extractedLabels : []
@@ -85,6 +119,28 @@ const IdentityCard = memo<IdentityCardProps>(({ identity }) => {
     identity.updatedAt &&
     identity.createdAt &&
     dayjs(identity.updatedAt).valueOf() !== dayjs(identity.createdAt).valueOf();
+
+  const showRelationship = identity.relationship && identity.relationship !== 'self';
+
+  const handleEdit = () => {
+    // TODO: 实现编辑弹窗
+    console.log('Edit identity:', identity.id);
+  };
+
+  const handleDelete = () => {
+    modal.confirm({
+      cancelText: '取消',
+      content: '确定要删除这条身份记忆吗？此操作不可恢复。',
+      okButtonProps: {
+        danger: true,
+      },
+      okText: '删除',
+      onOk: async () => {
+        await deleteIdentity(identity.id);
+      },
+      title: '确认删除',
+    });
+  };
 
   return (
     <div style={{ position: 'relative' }}>
@@ -96,8 +152,8 @@ const IdentityCard = memo<IdentityCardProps>(({ identity }) => {
           <Flexbox gap={8} horizontal justify="space-between">
             <Flexbox gap={4} horizontal wrap="wrap">
               {identity.role && <span className={styles.role}>{identity.role}</span>}
-              {identity.relationship && (
-                <span className={styles.relationship}>· {identity.relationship}</span>
+              {showRelationship && (
+                <span className={styles.relationship}>{identity.relationship}</span>
               )}
             </Flexbox>
 
@@ -121,6 +177,11 @@ const IdentityCard = memo<IdentityCardProps>(({ identity }) => {
               {dayjs(identity.updatedAt).format('YYYY-MM-DD')} 已更新
             </div>
           )}
+        </Flexbox>
+
+        <Flexbox className={`actions ${styles.actions}`} gap={4} horizontal>
+          <ActionIcon icon={Pencil} onClick={handleEdit} size="small" />
+          <ActionIcon icon={Trash2} onClick={handleDelete} size="small" />
         </Flexbox>
       </div>
     </div>

@@ -2,20 +2,18 @@
 
 import { FormGroup } from '@lobehub/ui';
 import { memo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Flexbox } from 'react-layout-kit';
 
 import { FORM_STYLE } from '@/const/layoutTokens';
 
 import ContextsList from './features/ContextsList';
 import ExperiencesList from './features/ExperiencesList';
-import IdentitiesList from './features/IdentitiesList';
+import IdentitiesList from './features/IdentityTimeline';
 import MemoryTabs, { MemoryCategory } from './features/MemoryTabs';
 import PreferencesList from './features/PreferencesList';
 
 const Client = memo<{ mobile?: boolean }>(({ mobile }) => {
-  const { t } = useTranslation('auth');
-  const [activeCategory, setActiveCategory] = useState<MemoryCategory>('all');
+  const [activeCategory, setActiveCategory] = useState<MemoryCategory>('identities');
 
   const renderList = () => {
     if (activeCategory === 'all') {
@@ -38,16 +36,21 @@ const Client = memo<{ mobile?: boolean }>(({ mobile }) => {
     }
 
     switch (activeCategory) {
-      case 'contexts':
+      case 'contexts': {
         return <ContextsList mobile={mobile} />;
-      case 'preferences':
+      }
+      case 'preferences': {
         return <PreferencesList mobile={mobile} />;
-      case 'identities':
+      }
+      case 'identities': {
         return <IdentitiesList mobile={mobile} />;
-      case 'experiences':
+      }
+      case 'experiences': {
         return <ExperiencesList mobile={mobile} />;
-      default:
+      }
+      default: {
         return null;
+      }
     }
   };
 

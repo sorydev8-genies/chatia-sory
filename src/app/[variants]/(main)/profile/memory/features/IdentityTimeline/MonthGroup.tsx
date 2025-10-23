@@ -1,4 +1,4 @@
-import type { UserMemoryIdentity } from '@lobechat/database/schemas';
+import type { UserMemoryIdentity } from '@lobechat/types';
 import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import { memo } from 'react';

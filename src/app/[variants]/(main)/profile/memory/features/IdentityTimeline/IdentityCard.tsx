@@ -1,10 +1,11 @@
-import type { UserMemoryIdentity } from '@lobechat/database/schemas';
+import type { UserMemoryIdentity } from '@lobechat/types';
 import { ActionIcon } from '@lobehub/ui';
 import { App } from 'antd';
 import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import { Pencil, Trash2 } from 'lucide-react';
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Flexbox } from 'react-layout-kit';
 
 import { useUserMemoryStore } from '@/store/userMemory';
@@ -109,6 +110,7 @@ interface IdentityCardProps {
 const IdentityCard = memo<IdentityCardProps>(({ identity }) => {
   const { styles } = useStyles();
   const { modal } = App.useApp();
+  const { t } = useTranslation('memory');
   const deleteIdentity = useUserMemoryStore((s) => s.deleteIdentity);
 
   const labels = (
@@ -129,16 +131,16 @@ const IdentityCard = memo<IdentityCardProps>(({ identity }) => {
 
   const handleDelete = () => {
     modal.confirm({
-      cancelText: '取消',
-      content: '确定要删除这条身份记忆吗？此操作不可恢复。',
+      cancelText: t('identity.list.deleteCancel'),
+      content: t('identity.list.deleteContent'),
       okButtonProps: {
         danger: true,
       },
-      okText: '删除',
+      okText: t('identity.list.deleteOk'),
       onOk: async () => {
         await deleteIdentity(identity.id);
       },
-      title: '确认删除',
+      title: t('identity.list.confirmDelete'),
     });
   };
 
@@ -174,7 +176,7 @@ const IdentityCard = memo<IdentityCardProps>(({ identity }) => {
 
           {isUpdated && (
             <div className={styles.updatedBadge}>
-              {dayjs(identity.updatedAt).format('YYYY-MM-DD')} 已更新
+              {dayjs(identity.updatedAt).format('YYYY-MM-DD')} {t('identity.list.updated')}
             </div>
           )}
         </Flexbox>

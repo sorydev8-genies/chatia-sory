@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
+export type IdentityType = 'personal' | 'professional' | 'demographic';
+
 export interface UserMemoryIdentity {
+  accessedAt: Date;
   createdAt: Date;
   description?: string | null;
   descriptionVector?: number[] | null;
@@ -11,7 +14,7 @@ export interface UserMemoryIdentity {
   relationship?: string | null;
   role?: string | null;
   type?: string | null;
-  updatedAt?: Date | null;
+  updatedAt: Date;
   userMemoryId?: string | null;
 }
 
@@ -22,7 +25,7 @@ export interface NewUserMemoryIdentity {
   labels?: Record<string, any>;
   relationship?: string;
   role?: string;
-  type?: string;
+  type?: IdentityType;
   userMemoryId?: string;
 }
 
@@ -33,8 +36,10 @@ export interface UpdateUserMemoryIdentity {
   labels?: Record<string, any>;
   relationship?: string;
   role?: string;
-  type?: string;
+  type?: IdentityType;
 }
+
+export const IdentityTypeSchema = z.enum(['personal', 'professional', 'demographic']);
 
 export const CreateUserMemoryIdentitySchema = z.object({
   description: z.string().optional(),
@@ -43,7 +48,7 @@ export const CreateUserMemoryIdentitySchema = z.object({
   labels: z.record(z.any()).optional(),
   relationship: z.string().optional(),
   role: z.string().optional(),
-  type: z.string().optional(),
+  type: IdentityTypeSchema.optional(),
   userMemoryId: z.string().optional(),
 });
 
@@ -54,5 +59,5 @@ export const UpdateUserMemoryIdentitySchema = z.object({
   labels: z.record(z.any()).optional(),
   relationship: z.string().optional(),
   role: z.string().optional(),
-  type: z.string().optional(),
+  type: IdentityTypeSchema.optional(),
 });

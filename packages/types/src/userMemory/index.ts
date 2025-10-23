@@ -8,15 +8,19 @@ export interface UserMemoryItem {
 }
 
 export interface UserMemoryContext {
-  content?: string | null;
   createdAt: Date;
+  currentStatus?: string | null;
   description?: string | null;
   descriptionVector?: number[] | null;
   extractedLabels?: unknown;
   id: string;
   labels?: unknown;
+  scoreImpact?: number | null;
+  scoreUrgency?: number | null;
+  title?: string | null;
+  type?: string | null;
   updatedAt?: Date | null;
-  userMemoryId?: string | null;
+  userMemoryIds?: unknown;
 }
 
 export interface UserMemoryPreference {

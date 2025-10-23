@@ -1,6 +1,7 @@
 import { createStyles } from 'antd-style';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { memo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Flexbox } from 'react-layout-kit';
 
 const useStyles = createStyles(({ css, token }) => ({
@@ -56,6 +57,7 @@ interface RoleTagCloudProps {
 
 const RoleTagCloud = memo<RoleTagCloudProps>(({ roles }) => {
   const { styles, cx } = useStyles();
+  const { t } = useTranslation('memory');
   const [expanded, setExpanded] = useState(false);
 
   if (roles.length === 0) return null;
@@ -82,12 +84,12 @@ const RoleTagCloud = memo<RoleTagCloudProps>(({ roles }) => {
         >
           {expanded ? (
             <>
-              收起
+              {t('identity.roleCloud.collapse')}
               <ChevronUp size={14} />
             </>
           ) : (
             <>
-              展开更多
+              {t('identity.roleCloud.expand')}
               <ChevronDown size={14} />
             </>
           )}
